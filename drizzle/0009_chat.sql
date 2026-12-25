@@ -1,0 +1,15 @@
+CREATE TABLE `chat_users` (`id` text PRIMARY KEY NOT NULL, `user_id` text NOT NULL UNIQUE, `password_hash` text NOT NULL, `created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL);
+CREATE TABLE `chat_sessions` (`token_hash` text PRIMARY KEY NOT NULL, `user_id` text NOT NULL, `expires_at` integer NOT NULL, `created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL, `last_seen_at` integer NOT NULL);
+CREATE TABLE `chat_conversations` (`id` text PRIMARY KEY NOT NULL, `created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL, `updated_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL);
+CREATE TABLE `chat_participants` (`conversation_id` text NOT NULL, `user_id` text NOT NULL, `pinned` integer DEFAULT false NOT NULL, `muted` integer DEFAULT false NOT NULL, `archived` integer DEFAULT false NOT NULL, CONSTRAINT `chat_participant_key` UNIQUE(`conversation_id`,`user_id`));
+CREATE TABLE `chat_messages` (`id` text PRIMARY KEY NOT NULL, `conversation_id` text NOT NULL, `sender_id` text NOT NULL, `body` text, `reply_to_id` text, `edited_at` text, `deleted_at` text, `created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL);
+CREATE TABLE `chat_message_reads` (`message_id` text NOT NULL, `user_id` text NOT NULL, `read_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL, CONSTRAINT `chat_message_read_key` UNIQUE(`message_id`,`user_id`));
+CREATE TABLE `chat_reactions` (`message_id` text NOT NULL, `user_id` text NOT NULL, `reaction` text NOT NULL, `created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL, CONSTRAINT `chat_reaction_key` UNIQUE(`message_id`,`user_id`,`reaction`));
+CREATE TABLE `chat_attachments` (`id` text PRIMARY KEY NOT NULL, `message_id` text NOT NULL, `object_key` text NOT NULL UNIQUE, `file_name` text NOT NULL, `content_type` text NOT NULL, `size` integer NOT NULL, `created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL);
+CREATE TABLE `chat_blocks` (`blocker_id` text NOT NULL, `blocked_id` text NOT NULL, CONSTRAINT `chat_block_key` UNIQUE(`blocker_id`,`blocked_id`));
+CREATE TABLE `chat_typing` (`conversation_id` text NOT NULL, `user_id` text NOT NULL, `expires_at` integer NOT NULL, CONSTRAINT `chat_typing_key` UNIQUE(`conversation_id`,`user_id`));
+CREATE TABLE `chat_reports` (`id` text PRIMARY KEY NOT NULL, `reporter_id` text NOT NULL, `message_id` text, `reported_user_id` text, `reason` text NOT NULL, `status` text DEFAULT 'open' NOT NULL, `created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL);
+CREATE INDEX `idx_chat_sessions_user` ON `chat_sessions` (`user_id`);
+CREATE INDEX `idx_chat_messages_conversation` ON `chat_messages` (`conversation_id`, `created_at`);
+CREATE INDEX `idx_chat_attachments_message` ON `chat_attachments` (`message_id`);
+CREATE INDEX `idx_chat_reports_status` ON `chat_reports` (`status`, `created_at`);

@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
+import "../playground.css";
 
 export const metadata = pageMetadata(
   "/playground",

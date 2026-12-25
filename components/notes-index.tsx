@@ -7,10 +7,15 @@ import { fieldNotes } from "@/lib/portfolio";
 const formatDate = (value: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${value}T12:00:00Z`));
 
 export default function NotesIndex() {
+  const [readCounts, setReadCounts] = useState<Record<string, number>>({});
+  const [popularity, setPopularity] = useState<Record<string, number>>({});
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [dateRange, setDateRange] = useState("all");
   const [exactDate, setExactDate] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const filterOptions = useMemo(() => [
     { value: "all", label: "All topics" },
     ...Array.from(new Set(fieldNotes.flatMap((note) => note.tags))).sort().map((tag) => ({ value: `tag:${tag}`, label: tag })),
@@ -30,19 +35,40 @@ export default function NotesIndex() {
     };
     return fieldNotes.filter((note) => matchesFilter(note) && matchesDate(note) && (!normalized || [note.title, note.summary, note.type, ...note.tags].join(" ").toLowerCase().includes(normalized)));
   }, [query, filter, dateRange, exactDate]);
-  useEffect(() => { try { window.localStorage.setItem("notes-search-query", query); } catch { /* optional page context */ } }, [query]);
+  useEffect(() => { try { window.localStorage.setItem("notes-search-query", query); } catch { /* optional page context */ } setPage(1); }, [query, filter, dateRange, exactDate]);
+  useEffect(() => {
+    fetch("/api/article-reads", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((data) => {
+      if (data?.counts) setReadCounts(data.counts);
+    }).catch(() => { /* counts are optional */ });
+  }, []);
+  useEffect(() => {
+    fetch("/api/notes-popularity", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((data) => {
+      if (data?.ranked) setPopularity(Object.fromEntries(data.ranked.map((item: { slug: string; score: number }) => [item.slug, item.score])));
+      if (data?.likes) setLikeCounts(data.likes);
+    }).catch(() => { /* popularity is optional */ });
+  }, []);
+  const mostRead = useMemo(() => [...fieldNotes].sort((a, b) => (readCounts[b.slug] ?? 0) - (readCounts[a.slug] ?? 0)).slice(0, 7), [readCounts]);
+  const mostLiked = useMemo(() => [...fieldNotes].sort((a, b) => (likeCounts[b.slug] ?? 0) - (likeCounts[a.slug] ?? 0)).slice(0, 7), [likeCounts]);
+  const mostPopular = useMemo(() => [...fieldNotes].sort((a, b) => (popularity[b.slug] ?? 0) - (popularity[a.slug] ?? 0)).slice(0, 7), [popularity]);
+  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
+  const visibleResults = useMemo(() => results.slice((page - 1) * pageSize, page * pageSize), [results, page]);
+  useEffect(() => { if (page > pageCount) setPage(pageCount); }, [page, pageCount]);
 
-  return <section className="shell notes-index-shell" aria-label="Searchable field notes">
+  return <section className="shell notes-index-shell" aria-label="Searchable field notes"><div className="notes-content-split"><div className="notes-main-column">
     <div className="notes-search-row">
       <div className="notes-search-controls"><div className="notes-search-wrap"><span className="notes-search-label">FIND IN NOTES</span><label className="notes-search" htmlFor="notes-search-input"><Search size={16} aria-hidden="true" /><span className="sr-only">Search notes</span><input id="notes-search-input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Topic, tag, or title" />{query && <button type="button" aria-label="Clear note search" onClick={() => setQuery("")}><X size={14}/></button>}<kbd>/</kbd></label></div><div className="notes-filter-group"><span>TOPIC</span><label className="notes-filter"><SlidersHorizontal size={15} aria-hidden="true" /><span className="sr-only">Filter by topic</span><select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter by topic">{filterOptions.map((option) => <option value={option.value} key={option.value}>{option.value === "all" ? "All topics" : option.label}</option>)}</select></label></div><div className="notes-filter-group"><span>DATE</span><div className="notes-date-controls"><label className="notes-filter notes-date-filter"><span className="sr-only">Filter by date range</span><select value={dateRange} onChange={(event) => { setDateRange(event.target.value); if (event.target.value !== "all") setExactDate(""); }} aria-label="Filter by date range"><option value="all">Any time</option><option value="24h">Past 24 hours</option><option value="week">Past week</option><option value="month">Past month</option></select></label><label className="notes-date-picker"><span className="sr-only">Choose exact date</span><input type="date" value={exactDate} onChange={(event) => { setExactDate(event.target.value); if (event.target.value) setDateRange("all"); }} aria-label="Choose exact date" /></label></div></div></div>
       <span className="notes-result-count">{results.length} <span>of {fieldNotes.length}</span> notes</span>
     </div>
     <div className="notes-list">
-      {results.map((note, index) => <article key={note.slug} className="note-row">
-        <div className="note-row-index"><span>{String(index + 1).padStart(2, "0")}</span><time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time></div>
-        <div className="note-row-copy"><span className="note-row-type">{note.type}</span><h2><a className="note-row-title" href={note.href}>{note.title}</a></h2><p>{note.summary}</p><div className="note-row-tags">{note.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div>
+      {visibleResults.map((note, index) => <article key={note.slug} className="note-row">
+        <div className="note-row-index"><span>{String((page - 1) * pageSize + index + 1).padStart(2, "0")}</span><time dateTime={note.publishedAt}>{formatDate(note.publishedAt)}</time></div>
+        <div className="note-row-copy"><span className="note-row-type">{note.type}</span><h2><a data-track="note_open" data-track-label={note.title} className="note-row-title" href={note.href}>{note.title}</a></h2><p>{note.summary}</p><div className="note-row-tags">{note.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div>
       </article>)}
       {results.length === 0 && <p className="notes-empty">No notes match the current search and filters. Try another topic, tag, or date.</p>}
-    </div>
-  </section>;
+      {results.length > pageSize && <nav className="notes-pagination" aria-label="Notes pages">
+        <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Previous</button>
+        <span>Page {page} of {pageCount}</span>
+        <button type="button" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page === pageCount}>Next</button>
+      </nav>}
+    </div></div><aside className="notes-side-rail" aria-label="Popular notes"><section><p className="notes-rail-label">MOST POPULAR</p>{mostPopular.map((note) => <a key={note.slug} href={note.href}><strong>{note.title}</strong></a>)}</section><section><p className="notes-rail-label">MOST READ</p>{mostRead.map((note) => <a key={note.slug} href={note.href}><strong>{note.title}</strong></a>)}</section><section><p className="notes-rail-label">MOST LIKED</p>{mostLiked.map((note) => <a key={note.slug} href={note.href}><strong>{note.title}</strong></a>)}</section></aside></div></section>;
 }

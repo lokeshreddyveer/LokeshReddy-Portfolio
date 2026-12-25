@@ -11,3 +11,23 @@ export function getDb() {
 
   return drizzle(env.DB, { schema });
 }
+
+export async function ensureContactSubmissionsTable() {
+  if (!env.DB) throw new Error("Cloudflare D1 binding `DB` is unavailable.");
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS contact_submissions (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      company TEXT,
+      role TEXT,
+      website_url TEXT,
+      intent TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
+}

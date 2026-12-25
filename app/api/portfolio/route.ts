@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { env } from "cloudflare:workers";
 import { assistantAnswers, experience, fieldNotes, projects, skillGroups } from "@/lib/portfolio";
+import { enforceRateLimit } from "@/lib/ops";
+import { modelCandidates } from "@/lib/model-fallbacks";
 
 type Body = { question?: string; scope?: string; context?: string };
 type ProviderResult = { text: string; provider: string } | null;
@@ -51,7 +53,11 @@ function fallback(question: string, scope?: string) {
 async function callGemini(prompt: string): Promise<ProviderResult> {
   const key = value("GEMINI_API_KEY");
   if (!key) return null;
-  return callCompatible("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key, "gemini-2.5-flash", prompt);
+  for (const model of modelCandidates("gemini", value("GEMINI_MODEL") || "gemini-2.5-flash")) {
+    const result = await callCompatible("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key, model, prompt);
+    if (result) return result;
+  }
+  return null;
 }
 
 async function callCompatible(url: string, key: string | undefined, model: string, prompt: string, headers: Record<string, string> = {}): Promise<ProviderResult> {
@@ -66,6 +72,8 @@ async function callCompatible(url: string, key: string | undefined, model: strin
 }
 
 export async function POST(request: Request) {
+  const requestLimit = await enforceRateLimit(request, "portfolio", 30);
+  if (!requestLimit.allowed) return NextResponse.json({ error: "The public assistant is busy. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(requestLimit.retryAfter), "Cache-Control": "no-store" } });
   const body = (await request.json().catch(() => ({}))) as Body;
   const question = (body.question || "").trim().slice(0, 800);
   if (question.length < 3) return NextResponse.json({ error: "Ask a question with at least three characters." }, { status: 400 });
@@ -75,7 +83,9 @@ export async function POST(request: Request) {
   if (buckets.size >= MAX_BUCKETS && !buckets.has(key)) return NextResponse.json({ error: "The public assistant is busy. Please try again shortly." }, { status: 429 });
   if (bucket.count >= DAILY_LIMIT) return NextResponse.json({ error: "The public assistant limit has been reached for today.", remaining: 0 }, { status: 429 });
   const prompt = `Question: ${question}\nScope: ${body.scope || "whole portfolio"}\n\nPUBLIC CORPUS:\n${corpus().slice(0, 30000)}\n\nAnswer in 2–5 sentences. If the corpus does not support the answer, say that clearly.`;
-  const live = value("REDDY_LLM_ENABLED") === "false" ? null : await callGemini(prompt) || await callCompatible("https://api.groq.com/openai/v1/chat/completions", value("GROQ_API_KEY"), "llama-3.3-70b-versatile", prompt) || await callCompatible("https://openrouter.ai/api/v1/chat/completions", value("OPENROUTER_API_KEY"), value("OPENROUTER_MODEL") || "openrouter/free", prompt, { "HTTP-Referer": "https://lokeshreddy.dev", "X-Title": "Lokesh Reddy Portfolio" }) || await callCompatible("https://integrate.api.nvidia.com/v1/chat/completions", value("NVIDIA_NIM_API_KEY"), value("NVIDIA_NIM_MODEL") || "nvidia/nemotron-3-super-120b-a12b", prompt, { "X-Title": "Lokesh Reddy Portfolio" });
+  const live = value("REDDY_LLM_ENABLED") === "false"
+    ? null
+    : await callGemini(prompt) || await callCompatible("https://api.groq.com/openai/v1/chat/completions", value("GROQ_API_KEY"), "llama-3.3-70b-versatile", prompt) || await callCompatible("https://openrouter.ai/api/v1/chat/completions", value("OPENROUTER_API_KEY"), value("OPENROUTER_MODEL") || "openrouter/free", prompt, { "HTTP-Referer": "https://lokeshreddy.dev", "X-Title": "Lokesh Reddy Portfolio" }) || await callCompatible("https://integrate.api.nvidia.com/v1/chat/completions", value("NVIDIA_NIM_API_KEY"), value("NVIDIA_NIM_MODEL") || "nvidia/nemotron-3-super-120b-a12b", prompt, { "X-Title": "Lokesh Reddy Portfolio" });
   bucket.count += 1; buckets.set(key, bucket);
   return NextResponse.json({ answer: live?.text || fallback(question, body.scope), sources: sources(question, body.scope), live: Boolean(live), remaining: DAILY_LIMIT - bucket.count });
 }

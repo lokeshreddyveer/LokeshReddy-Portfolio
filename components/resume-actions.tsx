@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const resumePath = "/resume/Lokesh_Reddy_V_Generative_AI_Engineer.pdf";
 const docxPath = "/resume/Lokesh_Reddy_V_Generative_AI_Engineer.docx";
-const docxAvailable = false;
+const docxAvailable = true;
 
 export function ResumeActions() {
   const [downloadOpen, setDownloadOpen] = useState(false);

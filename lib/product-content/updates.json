@@ -1,0 +1,77 @@
+{
+  "browsersetu": {
+    "label": "0.3.3 · BUILD 12",
+    "title": "More control, from the first tab to the last download.",
+    "intro": "The current release adds resource profiles, recovery checkpoints and everyday tools. The README also documents on-device summaries on eligible Apple Intelligence devices. Most new screens still need hands-on device verification.",
+    "source": "https://github.com/lokeshreddyveer/browsersetu/blob/main/docs/releases/0.3.3-build-12.md",
+    "cards": [
+      {
+        "title": "Tabs that fit the moment",
+        "text": "Mute, sort, snooze and schedule tabs; nest groups, search across windows, or link scrolling and compare text in Mac split view.",
+        "anchor": "guide-tab-lifecycle"
+      },
+      {
+        "title": "A resource governor with reasons",
+        "text": "Balanced, Performance, Memory Saver, Battery Saver and Custom profiles. Battery, heat and Low Power Mode can trigger saver behaviour. Active and protected tabs stay awake; WebKit page-process memory is not measurable by the app.",
+        "anchor": "guide-resource-governor"
+      },
+      {
+        "title": "A way back to your session",
+        "text": "Session Time Machine keeps address, title and layout checkpoints. Health reports page failures and browser-owned diagnostics; snapshots do not store page contents.",
+        "anchor": "guide-session-time-machine"
+      },
+      {
+        "title": "Search, speak, read",
+        "text": "Search Everything includes saved articles, closed tabs and sessions. Voice search requires an on-device language model. Summarize This Page requires eligible macOS 26 or iOS 26 Apple Intelligence support; availability is explained in the app.",
+        "anchor": "guide-reading-research-and-page-tools"
+      },
+      {
+        "title": "Know what a download contains",
+        "text": "Speed, time left, low-disk warnings, SHA-256 copy and verification, completion notices, and folders by site or profile. Downloaded files never open automatically.",
+        "anchor": "guide-downloads-pdfs-and-documents"
+      },
+      {
+        "title": "Inspect without guessing",
+        "text": "Optional in-page console, WebSocket and failed-resource capture, local formatters and converters, and a Network workbench. Capture can be noticed by the page; request bodies, full debugger control and network throttling are unavailable.",
+        "anchor": "guide-developer-utilities"
+      }
+    ]
+  },
+  "streamsetu": {
+    "label": "MAC 2.10.0 · ANDROID / TV 0.16.0 · iOS / iPadOS 1.1",
+    "title": "Watch privately, then find your next favourite.",
+    "intro": "The latest release adds Watch Privately, a personal weekly view, a privacy report, kids viewing limits, start-from-the-beginning playback, and the same local-first library experience across Mac, mobile and TV. No media or subscriptions are included.",
+    "source": "https://github.com/lokeshreddyveer/streamsetu/releases/tag/2026.10.20.1",
+    "cards": [
+      {
+        "title": "Watch privately",
+        "text": "Start a private viewing session with a clear boundary around playback and history, then return to your normal library when you are done.",
+        "anchor": "guide-find-things-fast"
+      },
+      {
+        "title": "A week built around you",
+        "text": "The personal weekly view brings your own watch history and recommendations into one place, while local search still groups channels, films, series, episodes, guide programmes and collections.",
+        "anchor": "guide-find-things-fast"
+      },
+      {
+        "title": "Family-friendly control",
+        "text": "Kids viewing limits and start-from-the-beginning playback add practical control without changing the player-only promise: you connect your own legally obtained sources.",
+        "anchor": "guide-connect-your-own-sources"
+      }
+    ]
+  },
+  "vayusetu": {
+    "label": "MAC 1.0 · BUILD 17",
+    "title": "Control the network without pretending it is a service.",
+    "intro": "VayuSetu combines a bring-your-own VPN client, encrypted DNS, Safari content blocking, and a Mac network filter. The release notes call out signed and notarized Mac builds, profile controls, rule groups, schedules, time-limited allows, import/export, and persistent history.",
+    "source": "https://github.com/lokeshreddyveer/vayusetu/releases/tag/v1.0-mac-build17",
+    "cards": [
+      { "title": "Your server. Your profiles.", "text": "Import WireGuard files, text, or QR codes, configure IKEv2/IPsec, keep several profiles, and choose a backup profile. VayuSetu does not run VPN servers or sell VPN access.", "anchor": "guide-profiles-and-dns" },
+      { "title": "Three protections, together or alone", "text": "VPN, encrypted DNS, and six Safari blockers can run separately or as a combined mode, with live state and the selected protection level visible in the app.", "anchor": "guide-three-protections" },
+      { "title": "Checks that show their boundaries", "text": "Tunnel health, handshake, public IP, DNS, resolver, blocked-domain, speed, quality, traffic, and adblock checks report observations and explain what they cannot prove.", "anchor": "guide-honest-checks" },
+      { "title": "Mac network context", "text": "The Mac filter can use app, signer, parent process, destination, port, and protocol context with modes, groups, schedules, expirations, imports, and exports. It does not read traffic contents.", "anchor": "guide-mac-network-filter" },
+      { "title": "Privacy with a clear perimeter", "text": "There are no accounts, analytics, tracking, or VayuSetu servers. Keys and settings stay local, while configured services and explicitly requested checks remain visible data flows.", "anchor": "guide-privacy" },
+      { "title": "Limits are part of the product", "text": "Privacy Lock is not an absolute kill switch, Safari blockers only affect Safari, OpenVPN is unsupported, and the Mac filter is not a packet inspector or an independent security audit.", "anchor": "guide-known-limits" }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+import { desc } from "drizzle-orm";
+import { requireSiteOwner } from "@/app/chatgpt-auth";
+import { getDb } from "@/db";
+import { demoRuns } from "@/db/schema";
+import AdminToolPage from "@/components/admin-tool-page";
+export const dynamic = "force-dynamic";
+export default async function PerformancePage(){ await requireSiteOwner("/admin/performance"); const demos=await getDb().select({demo:demoRuns.demo,latencyMs:demoRuns.latencyMs,createdAt:demoRuns.createdAt}).from(demoRuns).orderBy(desc(demoRuns.createdAt)).limit(20); const latencies=demos.map(x=>x.latencyMs).filter((x):x is number=>typeof x==="number"); const avg=latencies.length?Math.round(latencies.reduce((a,b)=>a+b,0)/latencies.length):0; return <AdminToolPage eyebrow="RUNTIME / EXPERIENCE HEALTH" title="Performance signals." intro="Track real demo latency and keep an eye on the client-side performance signals that affect reading and conversion."><div className="admin-metric-row"><div><span>Recent demo runs</span><strong>{demos.length}</strong></div><div><span>Average demo latency</span><strong>{avg?`${avg} ms`:"—"}</strong></div><div><span>Web Vitals</span><strong>Instrumented</strong></div></div><article className="admin-tool-card"><h2>Latest execution samples</h2>{demos.length?<div className="admin-sample-list">{demos.slice(0,8).map((d,i)=><div key={`${d.createdAt}-${i}`}><span>{d.demo}</span><strong>{d.latencyMs?`${d.latencyMs} ms`:"—"}</strong></div>)}</div>:<p>No execution samples yet.</p>}</article></AdminToolPage>; }

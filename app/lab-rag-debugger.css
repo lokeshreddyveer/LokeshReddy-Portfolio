@@ -1,0 +1,2 @@
+main:has(.debugger) .chunk,main:has(.debugger) .debug-flow article,main:has(.debugger) aside{background:#f8fafc;border:1px solid #d7e0eb;border-radius:12px}main:has(.debugger) input{background:#fff;color:#17243a;border:1px solid #bccbdd;border-radius:10px}
+main:has(.debugger){--page-bg:#f4f7fb;--page-surface:#ffffff;--page-ink:#15253b;--page-copy:#53677d;background:var(--page-bg);color:var(--page-ink)}main:has(.debugger) h1,main:has(.debugger) h2,main:has(.debugger) h3{color:var(--page-ink)}main:has(.debugger) p,main:has(.debugger) small{color:var(--page-copy)}

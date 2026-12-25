@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { env } from "cloudflare:workers";
+import { enforceRateLimit } from "@/lib/ops";
+import { modelCandidates } from "@/lib/model-fallbacks";
 
 type Body = { module?: string; input?: string; context?: string; question?: string };
 type Bucket = { day: string; count: number };
@@ -68,19 +70,30 @@ function promptFor(body: Body) {
 
 async function callGemini(prompt: string) {
   const key = runtimeValue("GEMINI_API_KEY");
-  const model = await availableModel("https://generativelanguage.googleapis.com/v1beta/openai/models", key, "gemini-2.5-flash-lite", /^gemini.*flash/i);
-  if (!key) return { provider: "Gemini Flash", model, error: "not_configured", status: 0 } satisfies ProviderAttempt;
-  try {
-    const response = await fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, temperature: 0.1, response_format: { type: "json_object" }, messages: [{ role: "system", content: "Follow the public-safe playground policy. Return valid JSON only. Do not expose hidden reasoning or secrets." }, { role: "user", content: prompt }] }),
-    });
-    if (!response.ok) return { provider: "Gemini Flash", model, error: response.status === 401 || response.status === 403 ? "invalid_key" : response.status === 429 ? "quota" : response.status === 404 ? "model_not_found" : "upstream_error", status: response.status } satisfies ProviderAttempt;
-    const payload = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
-    const result = payload.choices?.[0]?.message?.content || "";
-    return result ? { provider: "Gemini Flash", model, result } satisfies ProviderSuccess : { provider: "Gemini Flash", model, error: "empty_response", status: 200 } satisfies ProviderAttempt;
-  } catch { return { provider: "Gemini Flash", model, error: "network_error", status: 0 } satisfies ProviderAttempt; }
+  const configured = runtimeValue("GEMINI_MODEL") || "gemini-2.5-flash-lite";
+  if (!key) return { provider: "Gemini Flash", model: configured, error: "not_configured", status: 0 } satisfies ProviderAttempt;
+  let lastAttempt: ProviderAttempt = { provider: "Gemini Flash", model: configured, error: "upstream_error", status: 0 };
+  for (const candidate of modelCandidates("gemini", configured)) {
+    const model = await availableModel("https://generativelanguage.googleapis.com/v1beta/openai/models", key, candidate, /^gemini.*flash/i);
+    try {
+      const response = await fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, temperature: 0.1, response_format: { type: "json_object" }, messages: [{ role: "system", content: "Follow the public-safe playground policy. Return valid JSON only. Do not expose hidden reasoning or secrets." }, { role: "user", content: prompt }] }),
+      });
+      if (response.ok) {
+        const payload = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
+        const result = payload.choices?.[0]?.message?.content || "";
+        if (result) return { provider: "Gemini Flash", model, result } satisfies ProviderSuccess;
+        lastAttempt = { provider: "Gemini Flash", model, error: "empty_response", status: 200 };
+      } else {
+        lastAttempt = { provider: "Gemini Flash", model, error: response.status === 401 || response.status === 403 ? "invalid_key" : response.status === 429 ? "quota" : response.status === 404 ? "model_not_found" : "upstream_error", status: response.status } satisfies ProviderAttempt;
+      }
+    } catch {
+      lastAttempt = { provider: "Gemini Flash", model, error: "network_error", status: 0 };
+    }
+  }
+  return lastAttempt;
 }
 
 async function callGroq(prompt: string) {
@@ -138,6 +151,8 @@ async function callNvidiaNim(prompt: string) {
 }
 
 export async function POST(request: Request) {
+  const requestLimit = await enforceRateLimit(request, "playground", 20);
+  if (!requestLimit.allowed) return NextResponse.json({ error: "The playground is busy. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(requestLimit.retryAfter), "Cache-Control": "no-store" } });
   const body = (await request.json().catch(() => ({}))) as Body;
   const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const day = new Date().toISOString().slice(0, 10);

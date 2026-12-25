@@ -1,0 +1,106 @@
+/* Shared frame adjustment: pages meet the footer without an artificial blank band. */
+.global-footer{margin-top:0!important}
+
+/* Dark Silicon shared frame: obsidian command-center chrome with iridescent interaction edges. */
+:root{--wafer-black:#000;--wafer-obsidian:#0a0a0a;--wafer-border:#222;--wafer-white:#fff;--wafer-gray:#888;--wafer-iridescence:linear-gradient(90deg,#fbbf24 0%,#f472b6 48%,#22d3ee 100%);--wafer-ease:cubic-bezier(.16,1,.3,1)}
+.minimal-nav{align-items:center;background:#000!important;background-color:#000!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid var(--wafer-border)!important;color:var(--wafer-white)!important;display:flex;gap:2rem;left:0;min-height:78px;padding:0 clamp(22px,5vw,72px);position:fixed!important;right:0;top:0;width:100%;z-index:100}
+.minimal-brand{align-items:baseline;display:flex;gap:1rem;min-width:0}
+.minimal-logo{color:var(--wafer-white)!important;font-family:Inter,Arial,sans-serif!important;font-size:clamp(.92rem,1.4vw,1.12rem)!important;font-weight:800!important;letter-spacing:-.03em!important;line-height:1!important;white-space:nowrap}
+.minimal-tagline{color:var(--wafer-gray);font:500 .64rem/1 "DM Mono","JetBrains Mono",monospace;letter-spacing:.12em;white-space:nowrap}
+.full-nav-links{align-items:center;display:flex;gap:clamp(14px,2.2vw,30px);margin-left:auto}
+.full-nav-links>a,.full-mobile-nav>a,.full-nav-menu-trigger{color:var(--wafer-gray)!important;font:500 .68rem/1 "DM Mono","JetBrains Mono",monospace!important;letter-spacing:.12em;text-transform:uppercase}
+.full-nav-links>a{align-items:center;display:inline-flex;min-height:78px;position:relative;transition:color .2s var(--wafer-ease)!important}
+.full-nav-links>a::after{background:var(--wafer-iridescence);bottom:0;content:"";height:2px;left:0;position:absolute;transform:scaleX(0);transform-origin:left;transition:transform .2s var(--wafer-ease);width:100%}
+.full-nav-links>a:hover,.full-nav-links>a.active{color:var(--wafer-white)!important}
+.full-nav-links>a:hover::after,.full-nav-links>a.active::after{transform:scaleX(1)}
+.full-nav-menu-trigger{background:transparent!important;border:0!important;color:var(--wafer-gray)!important;transition:color .2s var(--wafer-ease)!important}
+.full-nav-menu-trigger:hover{color:#f472b6!important}
+.full-nav-dropdown-menu{background:var(--wafer-obsidian)!important;border:1px solid var(--wafer-border)!important;border-radius:0!important;box-shadow:8px 8px 0 rgba(0,0,0,.32)!important;min-width:190px;padding:0!important;top:52px!important}
+.full-nav-dropdown-menu a{color:var(--wafer-gray)!important;display:block;font:500 .68rem/1 "DM Mono","JetBrains Mono",monospace!important;letter-spacing:.1em;padding:1rem;text-transform:uppercase}
+.full-nav-dropdown-menu a:hover,.full-nav-dropdown-menu a.active{background:var(--wafer-obsidian)!important;color:var(--wafer-white)!important;outline:1px solid transparent;background-image:linear-gradient(var(--wafer-obsidian),var(--wafer-obsidian)),var(--wafer-iridescence);background-origin:border-box;background-clip:padding-box,border-box;border:1px solid transparent;border-radius:0!important}
+.nav-contact{color:var(--wafer-white)!important;font-weight:700!important}
+#main-content{padding-top:78px}
+.global-footer{background:var(--wafer-black)!important;border-top:1px solid var(--wafer-border)!important;color:var(--wafer-white)!important;margin-top:0!important}
+.global-footer .minimal-container{align-items:end;display:grid;grid-template-columns:minmax(220px,1fr) minmax(480px,1.7fr);justify-content:space-between;gap:3.5rem;margin:auto;min-height:148px;padding:2.15rem clamp(22px,5vw,72px) 1.85rem;width:100%}
+.global-footer .minimal-container>div{display:grid;gap:.35rem}
+.global-footer strong{color:var(--wafer-white)!important;font-family:Inter,Arial,sans-serif!important;font-size:.82rem!important;font-weight:800!important;letter-spacing:-.02em!important}
+.global-footer-status,.global-footer .minimal-container small{color:var(--wafer-gray)!important;font:500 .62rem/1.4 "DM Mono","JetBrains Mono",monospace!important;letter-spacing:.08em;text-transform:uppercase}
+.global-footer nav{align-items:center;align-self:start;display:flex;flex-wrap:wrap;gap:.45rem .7rem;justify-content:flex-end;transform:translateY(-4px)}
+.global-footer nav a{border:1px solid transparent;color:var(--wafer-gray)!important;font:500 .72rem/1 "DM Mono","JetBrains Mono",monospace!important;letter-spacing:.08em;padding:.55rem .6rem;text-transform:lowercase;transition:color .2s var(--wafer-ease),border-color .2s var(--wafer-ease),background .2s var(--wafer-ease)!important}
+.global-footer nav a:hover{background-image:linear-gradient(var(--wafer-black),var(--wafer-black)),var(--wafer-iridescence);background-origin:border-box;background-clip:padding-box,border-box;border-color:transparent;color:var(--wafer-white)!important}
+.admin-footer-link{color:var(--wafer-gray)!important}
+.mobile-nav-actions{display:none}
+.mobile-nav-toggle{background:transparent!important;border:1px solid var(--wafer-border)!important;border-radius:0!important;color:var(--wafer-white)!important}
+.full-mobile-nav{background:var(--wafer-obsidian)!important;border:1px solid var(--wafer-border)!important;border-radius:0!important;box-shadow:8px 8px 0 rgba(0,0,0,.32)!important;top:70px!important}
+.full-mobile-nav a{border-bottom:1px solid var(--wafer-border)!important;color:var(--wafer-gray)!important;font:500 .68rem/1 "DM Mono","JetBrains Mono",monospace!important;letter-spacing:.1em;text-transform:uppercase}
+.full-mobile-nav a:hover,.full-mobile-nav a.active{background:var(--wafer-obsidian)!important;color:var(--wafer-white)!important}
+@media(max-width:760px){
+  .minimal-nav{min-height:70px;padding:0 18px}
+  .minimal-brand{gap:.6rem}
+  .minimal-tagline{display:none}
+  .full-nav-links{display:none}
+  .mobile-nav-actions{display:block;margin-left:auto}
+  #main-content{padding-top:70px}
+  .full-mobile-nav{left:14px;right:14px}
+  .global-footer .minimal-container{align-items:start;display:grid;grid-template-columns:1fr;gap:1.4rem;min-height:0;padding:1.8rem 18px 1.35rem}
+  .global-footer nav{justify-content:flex-start;transform:translateY(-4px)}
+}
+
+/* Shared header mark: restrained editorial LRV wordmark. */
+.minimal-logo {
+  align-items: center;
+  display: inline-flex;
+  color: var(--wafer-white) !important;
+  height: 34px;
+  width: auto;
+}
+
+.lrv-wordmark {
+  align-items: baseline;
+  display: inline-flex;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.35rem, 2.3vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -.105em;
+  line-height: .85;
+  transition: letter-spacing .24s var(--wafer-ease), transform .24s var(--wafer-ease);
+}
+
+.lrv-wordmark span:nth-child(2) {
+  color: #d0d0d0;
+  margin-left: -.035em;
+}
+
+.lrv-wordmark-v {
+  color: #8e8e8e;
+  font-style: italic;
+  margin-left: -.02em;
+  transform: translateY(.035em) scaleX(.9);
+  transform-origin: left bottom;
+}
+
+.minimal-logo:hover .lrv-wordmark {
+  letter-spacing: -.055em;
+  transform: translateY(-1px);
+}
+
+.minimal-logo:hover .lrv-wordmark-v {
+  color: var(--wafer-white);
+}
+
+@media (max-width: 760px) {
+  .minimal-logo { height: 30px; }
+  .lrv-wordmark { font-size: 1.4rem; }
+}
+
+/* One scroll contract: Lenis owns page motion; nested panels keep native scrolling. */
+html{scroll-behavior:auto!important}
+html.lenis,html.lenis body{height:auto}
+html.lenis.lenis-smooth{scroll-behavior:auto!important}
+html.lenis.lenis-stopped{overflow:hidden}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+
+/* Direct Chat campaign: quiet, dismissible, and hidden on the chat/admin surfaces. */
+.direct-chat-promo{align-items:center;background:#080909;border-bottom:1px solid #232625;border-top:1px solid #232625;color:#eef1ed;display:flex;gap:24px;justify-content:space-between;padding:13px clamp(22px,5vw,72px);position:relative}.direct-chat-promo-copy{align-items:baseline;display:flex;flex-wrap:wrap;gap:8px 16px;min-width:0}.direct-chat-promo-label{color:#70b39c;font:600 .62rem/1 var(--font-mono,"DM Mono",monospace);letter-spacing:.1em;white-space:nowrap}.direct-chat-promo-label i{background:#70b39c;border-radius:50%;box-shadow:0 0 10px rgba(112,179,156,.5);display:inline-block;height:6px;margin-right:6px;width:6px}.direct-chat-promo-copy strong{font-size:.88rem;letter-spacing:-.01em}.direct-chat-promo-copy>span:last-child{color:#939d98;font-size:.73rem}.direct-chat-promo-action{align-items:center;color:#f0c4a8!important;display:inline-flex;flex:none;font:600 .72rem var(--font-mono,"DM Mono",monospace);gap:5px;text-decoration:none}.direct-chat-promo-action:hover{color:#fff!important}.direct-chat-promo-close{align-items:center;background:transparent;border:0;color:#68716d;cursor:pointer;display:grid;flex:none;padding:3px}.direct-chat-promo-close:hover{color:#fff}.direct-chat-promo-close:focus-visible{outline:2px solid #70b39c;outline-offset:3px}
+@media(max-width:700px){.direct-chat-promo{align-items:flex-start;flex-wrap:wrap;gap:9px 14px;padding:12px 18px}.direct-chat-promo-copy{display:grid;gap:6px}.direct-chat-promo-copy>span:last-child{line-height:1.45}.direct-chat-promo-action{margin-right:26px}.direct-chat-promo-close{position:absolute;right:14px;top:12px}}
+@media(max-width:420px){.direct-chat-promo{gap:7px 10px;padding:8px 42px 8px 14px}.direct-chat-promo-copy{gap:3px}.direct-chat-promo-copy strong{font-size:.76rem}.direct-chat-promo-copy>span:last-child{font-size:.64rem;line-height:1.25}.direct-chat-promo-label{font-size:.55rem}.direct-chat-promo-action{font-size:.62rem}.direct-chat-promo-close{right:10px;top:8px}}

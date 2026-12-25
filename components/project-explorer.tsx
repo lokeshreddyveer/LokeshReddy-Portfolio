@@ -1,59 +1,36 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Search, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { projects } from "@/lib/portfolio";
+import { independentApps } from "@/lib/apps";
+import { AppCards } from "@/components/app-showcase";
+
+const filters = ["ALL", "RAG", "AGENTS", "EVALUATION", "INFRASTRUCTURE", "ML", "APPS"] as const;
 
 export function ProjectExplorer() {
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<(typeof filters)[number]>("ALL");
   const [selected, setSelected] = useState<string[]>([]);
   const [comparisonOpen, setComparisonOpen] = useState(false);
-  const filtered = useMemo(() => {
-    const value = query.trim().toLowerCase();
-    if (!value) return projects;
-    return projects.filter((project) => [project.title, project.label, project.outcome, project.summary, ...project.stack, ...project.metrics.flat()].join(" ").toLowerCase().includes(value));
-  }, [query]);
+  const filtered = useMemo(() => { const value = query.trim().toLowerCase(); return projects.filter((project) => { if (filter === "APPS") return false; const matchesQuery = !value || [project.title, project.label, project.outcome, project.summary, ...project.stack, ...project.metrics.flat()].join(" ").toLowerCase().includes(value); const matchesFilter = filter === "ALL" || project.label.toUpperCase().includes(filter) || project.stack.some((item) => item.toUpperCase().includes(filter)); return matchesQuery && matchesFilter; }); }, [filter, query]);
+  const appsMatch = (filter === "ALL" || filter === "APPS") && (!query.trim() || independentApps.some(app => [app.name, app.kind, app.summary, ...app.stack, ...app.platforms].join(" ").toLowerCase().includes(query.trim().toLowerCase())));
   const compare = projects.filter((project) => selected.includes(project.slug));
   useEffect(() => { try { window.localStorage.setItem("project-compare-selection", JSON.stringify(selected)); } catch { /* optional page context */ } }, [selected]);
-  const toggle = (slug: string) => {
-    setComparisonOpen(false);
-    setSelected((items) => items.includes(slug) ? items.filter((item) => item !== slug) : items.length < 2 ? [...items, slug] : items);
-  };
+  const toggle = (slug: string) => { setComparisonOpen(false); setSelected((items) => items.includes(slug) ? items.filter((item) => item !== slug) : items.length < 2 ? [...items, slug] : items); };
   const clearComparison = () => { setSelected([]); setComparisonOpen(false); };
 
   return <>
-    <div className="project-explorer-tools" role="search">
-      <label><Search size={16} /><span className="sr-only">Search case studies</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search projects, skills, metrics…" /></label>
-      <span>{filtered.length} of {projects.length} shown</span>
-    </div>
-    <p className="project-explorer-hint">Select up to two case studies to compare their outcomes, evidence, and stack.</p>
-    {selected.length > 0 && <div className="project-compare-tray" role="status" aria-live="polite">
-      <div><strong>{selected.length === 2 ? "Two projects ready" : "One project selected"}</strong><span>{selected.length === 2 ? "Open the comparison to see the build story side by side." : "Choose one more project to enable comparison."}</span></div>
-      <div><button type="button" className="project-compare-tray-primary" onClick={() => setComparisonOpen(true)} disabled={selected.length !== 2}>Compare {selected.length === 2 ? "2 projects" : "projects"}</button><button type="button" className="project-compare-tray-clear" onClick={clearComparison}>Clear</button></div>
-    </div>}
-    {compare.length > 0 && <section className="project-compare" aria-label="Selected projects for comparison">
-      <header><strong>Compare these projects</strong><span>{compare.length}/2 selected</span></header>
-      <div>{compare.map((project) => <article key={project.slug}><span>{project.label}</span><h3>{project.title}</h3><strong>{project.outcome}</strong><p>{project.metrics.slice(0, 2).map(([value, label]) => `${value} ${label}`).join(" · ")}</p><a href={`/projects/${project.slug}`}>Open case study</a></article>)}</div>
-      <footer><button type="button" className="project-compare-primary" onClick={() => setComparisonOpen(true)} disabled={compare.length !== 2}>Compare</button><button type="button" className="project-compare-clear" onClick={clearComparison}><X size={15} /> Clear selection</button></footer>
-      {comparisonOpen && compare.length === 2 && <article className="project-comparison-result" aria-label="Project comparison result">
-        <div className="project-comparison-result-heading"><span>COMPARISON</span><h2>Two systems, two operating priorities.</h2><p>Both projects turn complex documents into reviewable decisions. The difference is where the workflow puts its control: continuous evidence review versus structured transaction analysis.</p></div>
-        <div className="project-comparison-grid">
-          <div><small>WHY IT WAS BUILT</small><p>{compare[0].summary}</p></div>
-          <div><small>WHY IT WAS BUILT</small><p>{compare[1].summary}</p></div>
-          <div><small>BUILD PATTERN</small><p>{compare[0].role}. {compare[0].stack.slice(0, 4).join(", ")}.</p></div>
-          <div><small>BUILD PATTERN</small><p>{compare[1].role}. {compare[1].stack.slice(0, 4).join(", ")}.</p></div>
-          <div><small>MEASURED OUTCOME</small><p>{compare[0].outcome}</p></div>
-          <div><small>MEASURED OUTCOME</small><p>{compare[1].outcome}</p></div>
-        </div>
-        <div className="project-comparison-verdict"><small>WHEN EACH FITS BEST</small><p><strong>{compare[0].title}</strong> fits evidence-heavy research where source lineage and fast retrieval are central. <strong>{compare[1].title}</strong> fits repeatable review workflows where extraction, consistency checks, and reviewer-ready handoffs matter most.</p></div>
-      </article>}
-    </section>}
-    <section className="shell project-index-list" aria-label="Project case studies">
-      {filtered.map((project) => <article key={project.slug} className={`project-index-card ${selected.includes(project.slug) ? "is-selected" : ""}`}>
-        <div className="project-index-card-top"><div className="project-index-meta"><span className="project-index-number">{String(projects.indexOf(project) + 1).padStart(2, "0")}</span><span>PUBLIC-SAFE CASE STUDY</span></div><button type="button" className="project-compare-toggle" onClick={(event) => { event.preventDefault(); event.stopPropagation(); toggle(project.slug); }} aria-label={`${selected.includes(project.slug) ? "Remove" : "Add"} ${project.title} ${selected.includes(project.slug) ? "from" : "to"} comparison`} aria-pressed={selected.includes(project.slug)}>{selected.includes(project.slug) ? <><Check size={14} /> Added</> : "Add to compare"}</button></div>
-        <div className="project-index-content"><p className="project-index-label">{project.label}</p><h2><a className="project-index-title" href={`/projects/${project.slug}`}>{project.title}</a></h2><p className="project-index-hook">{project.outcome}</p><p className="project-index-outcome">{project.summary}</p><div className="project-index-metrics">{project.metrics.slice(0, 3).map(([value, label]) => <span key={label}><strong>{value}</strong><small>{label}</small></span>)}</div><div className="project-index-footer"><div className="project-index-stack">{project.stack.slice(0, 5).map((item) => <em key={item}>{item}</em>)}</div><a className="project-index-open" href={`/projects/${project.slug}`}>Open case study</a></div></div>
-      </article>)}
-    </section>
-    {!filtered.length && <p className="project-empty">No case studies match “{query}”. Try a technology, metric, or capability.</p>}
+    {!comparisonOpen && <>
+      <div className="project-explorer-tools" role="search"><label><span className="sr-only">Search case studies</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search projects, skills, metrics…" /></label></div>
+      <nav className="project-filter-row" aria-label="Filter case studies">{filters.map((item) => <button key={item} type="button" className={filter === item ? "is-active" : ""} onClick={() => setFilter(item)}>{item}</button>)}</nav>
+      {selected.length > 0 && <div className="project-compare-tray" role="status" aria-live="polite"><span>{selected.length} {selected.length === 1 ? "SYSTEM" : "SYSTEMS"} SELECTED</span><div><button type="button" onClick={() => setComparisonOpen(true)} disabled={selected.length !== 2}>Compare telemetry <ArrowRight size={14} /></button><button type="button" onClick={clearComparison}>Clear</button></div></div>}
+    </>}
+    {comparisonOpen && compare.length === 2 ? <section className="project-compare-stage" aria-label="Project comparison">
+      <button type="button" className="project-compare-exit" onClick={() => setComparisonOpen(false)} aria-label="Exit comparison"><X size={18} /></button>
+      <div className="project-compare-matrix"><div className="project-matrix-header"><span>TELEMETRY</span>{compare.map((project) => <div key={project.slug}><small>{project.label}</small><strong>{project.title}</strong></div>)}</div>{["Architecture", "Outcome", "LLM routing", "Cost / 1k tokens"].map((label, index) => <div className="project-matrix-row" key={label}><strong>{label}</strong>{compare.map((project, projectIndex) => <span className={projectIndex === 0 && index === 1 ? "is-winner" : ""} key={project.slug}>{index === 0 ? project.stack.slice(0, 3).join(" · ") : index === 1 ? project.metrics[0][0] + " " + project.metrics[0][1] : index === 2 ? project.decisions[0] : project.metrics[1][0] + " " + project.metrics[1][1]}</span>)}</div>)}</div>
+    </section> : <section className="shell project-index-list" aria-label="Project case studies">{filtered.map((project) => { const index = projects.indexOf(project); const isSelected = selected.includes(project.slug); return <article key={project.slug} className={`project-index-card project-index-card-${index % 4} ${isSelected ? "is-selected" : ""}`}><div className="project-index-card-top"><span className="project-index-number">{String(index + 1).padStart(2, "0")}</span><button type="button" className="project-compare-toggle" onClick={() => toggle(project.slug)} aria-label={`${isSelected ? "Remove" : "Add"} ${project.title} ${isSelected ? "from" : "to"} comparison`} aria-pressed={isSelected}>{isSelected ? "×" : "+"}</button></div><a data-track="case_study_open" data-track-label={project.title} className="project-index-title" href={`/projects/${project.slug}`}>{project.title}</a><div className="project-index-meta"><span>{project.label}</span><time>{project.metrics[0][0]}</time></div></article>; })}{!filtered.length && !appsMatch && <p className="project-empty">No case studies match “{query}”.</p>}</section>}
+    {!comparisonOpen && appsMatch && <section className="project-apps-block shell"><div className="project-apps-heading"><div><p className="app-eyebrow">INDEPENDENT APPS</p><h2>Engineering you can use.</h2></div><a href="/apps">Explore apps <ArrowRight size={15} /></a></div><AppCards query={query} /></section>}
+    {!comparisonOpen && selected.length === 2 && <p className="project-compare-ready">Two systems are ready to compare <ArrowRight size={14} /></p>}
   </>;
 }
