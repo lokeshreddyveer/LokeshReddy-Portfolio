@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { env } from "cloudflare:workers";
-import { assistantAnswers, experience, fieldNotes, projects, skillGroups } from "@/lib/portfolio";
-import { enforceRateLimit } from "@/lib/ops";
+import { assistantAnswers, experience, projects, skillGroups } from "@/lib/portfolio";
 import { modelCandidates } from "@/lib/model-fallbacks";
+import { takeModelCall } from "@/lib/reddy-limits";
 
 type Body = { question?: string; scope?: string; context?: string };
 type ProviderResult = { text: string; provider: string } | null;
@@ -19,8 +18,7 @@ async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}
 }
 
 function value(key: string) {
-  const workerEnv = env as unknown as Record<string, string | undefined>;
-  return workerEnv[key] || process.env[key];
+  return process.env[key];
 }
 
 function corpus() {
@@ -29,7 +27,6 @@ function corpus() {
     ...projects.map(p => `${p.title}. ${p.summary} Role: ${p.role}. Outcome: ${p.outcome}. Decisions: ${p.decisions.join("; ")}. Stack: ${p.stack.join(", ")}.`),
     ...experience.map(x => `${x.company}: ${x.role}. ${x.detail} Highlights: ${x.highlights.join("; ")}`),
     ...skillGroups.map(([group, skills]) => `${group}: ${(skills as readonly string[]).join(", ")}`),
-    ...fieldNotes.map(n => `${n.title}: ${n.summary}`),
   ].join("\n");
 }
 
@@ -53,7 +50,7 @@ function fallback(question: string, scope?: string) {
 async function callGemini(prompt: string): Promise<ProviderResult> {
   const key = value("GEMINI_API_KEY");
   if (!key) return null;
-  for (const model of modelCandidates("gemini", value("GEMINI_MODEL") || "gemini-2.5-flash")) {
+  for (const model of modelCandidates("gemini", value("GEMINI_MODEL") || "gemini-3.5-flash-lite")) {
     const result = await callCompatible("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key, model, prompt);
     if (result) return result;
   }
@@ -72,18 +69,16 @@ async function callCompatible(url: string, key: string | undefined, model: strin
 }
 
 export async function POST(request: Request) {
-  const requestLimit = await enforceRateLimit(request, "portfolio", 30);
-  if (!requestLimit.allowed) return NextResponse.json({ error: "The public assistant is busy. Please try again shortly." }, { status: 429, headers: { "Retry-After": String(requestLimit.retryAfter), "Cache-Control": "no-store" } });
   const body = (await request.json().catch(() => ({}))) as Body;
   const question = (body.question || "").trim().slice(0, 800);
   if (question.length < 3) return NextResponse.json({ error: "Ask a question with at least three characters." }, { status: 400 });
-  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("cf-connecting-ip") || "unknown";
   const day = new Date().toISOString().slice(0, 10); const key = `${ip}:${day}`; const bucket = buckets.get(key) || { day, count: 0 };
   for (const [bucketKey, entry] of buckets) if (entry.day !== day) buckets.delete(bucketKey);
   if (buckets.size >= MAX_BUCKETS && !buckets.has(key)) return NextResponse.json({ error: "The public assistant is busy. Please try again shortly." }, { status: 429 });
   if (bucket.count >= DAILY_LIMIT) return NextResponse.json({ error: "The public assistant limit has been reached for today.", remaining: 0 }, { status: 429 });
   const prompt = `Question: ${question}\nScope: ${body.scope || "whole portfolio"}\n\nPUBLIC CORPUS:\n${corpus().slice(0, 30000)}\n\nAnswer in 2–5 sentences. If the corpus does not support the answer, say that clearly.`;
-  const live = value("REDDY_LLM_ENABLED") === "false"
+  const live = value("REDDY_LLM_ENABLED") !== "true" || !takeModelCall(ip)
     ? null
     : await callGemini(prompt) || await callCompatible("https://api.groq.com/openai/v1/chat/completions", value("GROQ_API_KEY"), "llama-3.3-70b-versatile", prompt) || await callCompatible("https://openrouter.ai/api/v1/chat/completions", value("OPENROUTER_API_KEY"), value("OPENROUTER_MODEL") || "openrouter/free", prompt, { "HTTP-Referer": "https://lokeshreddy.dev", "X-Title": "Lokesh Reddy Portfolio" }) || await callCompatible("https://integrate.api.nvidia.com/v1/chat/completions", value("NVIDIA_NIM_API_KEY"), value("NVIDIA_NIM_MODEL") || "nvidia/nemotron-3-super-120b-a12b", prompt, { "X-Title": "Lokesh Reddy Portfolio" });
   bucket.count += 1; buckets.set(key, bucket);

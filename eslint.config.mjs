@@ -16,8 +16,7 @@ const eslintConfig = defineConfig([
   {
     files: ["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
     rules: {
-      // Plain anchors are intentional: vinext's client Link runtime is
-      // currently incompatible with this deployment and breaks navigation.
+      // Plain anchors are intentional: full page loads keep the animations predictable.
       "@next/next/no-html-link-for-pages": "off",
     },
   },

@@ -3,7 +3,7 @@ export type ModelProvider = "gemini" | "groq" | "openrouter" | "bazaarlink" | "n
 // Keep fallback selection server-side. Gemini is the only model fallback chain;
 // the other providers remain provider-level failovers and use their configured model.
 const fallbackModels: Record<ModelProvider, readonly string[]> = {
-  gemini: ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash-lite", "gemini-2.0-flash"],
+  gemini: ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"],
   groq: [],
   openrouter: [],
   bazaarlink: [],

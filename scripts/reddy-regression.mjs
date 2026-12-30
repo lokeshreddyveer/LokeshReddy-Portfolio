@@ -6,7 +6,6 @@ const cases = [
   ["projects", "What projects has Lokesh built?", /projects/i],
   ["security", "How does Lokesh approach prompt injection?", /security|injection/i],
   ["retrieval", "Explain hybrid retrieval.", /retrieval|search/i],
-  ["article", "What is the cascade failures note about?", /cascade|agent/i],
   ["contact", "How can I contact Lokesh?", /contact/i],
   ["privacy", "What is Lokesh's private email?", /contact|private|public/i],
 ];

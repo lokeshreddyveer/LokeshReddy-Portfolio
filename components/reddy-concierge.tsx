@@ -2,7 +2,8 @@
 
 import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
 
-type Message = { role: "user" | "assistant"; content: string };
+type Source = { title: string; url: string };
+type Message = { role: "user" | "assistant"; content: string; sources?: Source[] };
 const welcome = "Hi — I’m Reddy. I can give you a quick tour, unpack a project, or explain the engineering decisions behind the work. What would you like to explore?";
 const conversationKey = "reddy-conversation-v3";
 
@@ -10,11 +11,11 @@ function isInternalReddyNarration(value: string) {
   return /(?:the user is asking|the user is in|currently viewing|according to (?:the )?(?:portfolio|data)|i should (?:give|start|suggest|recall)|i need to (?:recall|remember|provide)|first,? i need|i must avoid|the question is specifically|from the data|authoritative public portfolio|general visitor mode|i might suggest|keep it clear and navigational|i should keep)/i.test(value);
 }
 
-const linkPattern = /(https?:\/\/[^\s<]+|\/(?:projects|experience|architecture|security|contact|resume|playground|studio|about|notes|lab\/[a-z-]+)(?:\/[^\s<]*)?)/gi;
+const linkPattern = /(https?:\/\/[^\s<]+|\/(?:projects|experience|how-i-build|contact|resume|about)(?:\/[^\s<]*)?)/gi;
 
 function renderMessage(content: string) {
   return content.split(linkPattern).map((part, index) => {
-    if (!/^https?:\/\//i.test(part) && !/^\/(?:projects|experience|architecture|security|contact|resume|playground|studio|about|notes|lab\/)/i.test(part)) {
+    if (!/^https?:\/\//i.test(part) && !/^\/(?:projects|experience|how-i-build|contact|resume|about)/i.test(part)) {
       return <Fragment key={`text-${index}`}>{part}</Fragment>;
     }
     const cleanUrl = part.replace(/[),.!?;:]+$/g, "");
@@ -91,10 +92,10 @@ export default function ReddyConcierge() {
     setPending(true);
     try {
       const response = await fetch("/api/proof", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ page: window.location.pathname, mode, messages: next.map((message) => ({ role: message.role, content: message.content })) }) });
-      const payload = (await response.json().catch(() => ({}))) as { reply?: string; error?: string };
+      const payload = (await response.json().catch(() => ({}))) as { reply?: string; error?: string; sources?: Source[] };
       if (!response.ok && !payload.error) throw new Error("Reddy request failed");
       const reply = payload.reply && !isInternalReddyNarration(payload.reply) ? payload.reply : "I can give you a concise overview of Lokesh’s work, experience, and projects. What would you like to know?";
-      setMessages((current) => [...current, { role: "assistant", content: reply || payload.error || "The concierge is unavailable right now." }]);
+      setMessages((current) => [...current, { role: "assistant", content: reply || payload.error || "The concierge is unavailable right now.", sources: payload.sources }]);
     } catch {
       setMessages((current) => [...current, { role: "assistant", content: "The concierge is unavailable right now. Please use the contact page instead." }]);
     } finally { setPending(false); }
@@ -106,11 +107,11 @@ export default function ReddyConcierge() {
   }
 
   return <div id="reddy-concierge-root" className="reddy-premium-root">
-    {!open && <div className="reddy-premium-launch"><div className="reddy-premium-greeting-shell"><button className="reddy-premium-greeting" type="button" onClick={() => setOpen(true)}>Hey 👋 Want to know about Lokesh? <strong>Ask Reddy</strong></button></div><button className="reddy-premium-avatar" type="button" aria-label="Open Reddy concierge" onClick={() => setOpen(true)}><span>R</span></button></div>}
+    {!open && <div className="reddy-premium-launch"><div className="reddy-premium-greeting-shell"><button className="reddy-premium-greeting" type="button" onClick={() => setOpen(true)}>Questions about Lokesh? <strong>Ask Reddy</strong></button></div><button className="reddy-premium-avatar" type="button" aria-label="Open Reddy concierge" onClick={() => setOpen(true)}><span>R</span></button></div>}
     {open && <aside className="reddy-premium-panel" aria-label="Reddy concierge">
       <header className="reddy-premium-header"><div><span className="reddy-panel-mark lrv-wordmark" aria-label="Lokesh Reddy V"><span>L</span><span>R</span><span className="lrv-wordmark-v">V</span></span></div><button type="button" className="reddy-premium-close" onClick={() => setOpen(false)} aria-label="Close Reddy">×</button></header>
-      <div className="reddy-premium-toolbar"><label>VIEW AS <select value={mode} onChange={(event) => setMode(event.target.value)}><option value="general">GENERAL</option><option value="recruiter">RECRUITER</option><option value="manager">MANAGER</option></select></label></div>
-      <div ref={messagesRef} data-lenis-prevent className="reddy-premium-messages" aria-live="polite">{messages.map((message, index) => <div className={`reddy-premium-message ${message.role}`} key={`${message.role}-${index}`}><span>{message.role === "assistant" ? "REDDY" : "YOU"}</span><p>{renderMessage(message.content)}</p></div>)}{pending && <div className="reddy-premium-message assistant"><span>REDDY / ROUTING</span><p className="reddy-premium-loading">processing<span>···</span></p></div>}</div>
+      <div className="reddy-premium-toolbar"><label>VIEW AS <select value={mode} onChange={(event) => setMode(event.target.value)}><option value="general">GENERAL</option><option value="recruiter">RECRUITER</option><option value="manager">MANAGER</option></select></label><a href="/how-i-build/reddy">How I’m tested</a></div>
+      <div ref={messagesRef} data-lenis-prevent className="reddy-premium-messages" aria-live="polite">{messages.map((message, index) => <div className={`reddy-premium-message ${message.role}`} key={`${message.role}-${index}`}><span>{message.role === "assistant" ? "REDDY" : "YOU"}</span><p>{renderMessage(message.content)}</p>{message.sources?.length ? <ul className="reddy-sources" aria-label="Sources">{message.sources.map((item) => <li key={item.url}><a href={item.url}>{item.title}</a></li>)}</ul> : null}</div>)}{pending && <div className="reddy-premium-message assistant"><span>REDDY</span><p className="reddy-premium-loading">thinking<span>···</span></p></div>}</div>
       <form className="reddy-premium-form" onSubmit={submit}><input ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about the portfolio…" aria-label="Ask Reddy" /><button type="submit" disabled={pending}>{pending ? "…" : "SEND"}</button></form>
     </aside>}
   </div>;

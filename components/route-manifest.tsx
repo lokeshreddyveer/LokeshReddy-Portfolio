@@ -7,7 +7,6 @@ export default function RouteManifest() {
   const pathname = usePathname() || "/";
 
   useEffect(() => {
-    if (pathname === "/chats" || pathname.startsWith("/chats/")) return;
     let link = document.head.querySelector<HTMLLinkElement>("link[data-route-manifest]");
     if (!link) {
       link = document.createElement("link");

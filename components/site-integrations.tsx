@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 
 export function SiteIntegrations() {
   const pathname = usePathname();
-  if (pathname === "/chats" || pathname?.startsWith("/chats/")) return null;
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
   const analyticsId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 

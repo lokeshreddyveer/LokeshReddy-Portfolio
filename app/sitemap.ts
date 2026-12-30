@@ -1,43 +1,11 @@
 import type { MetadataRoute } from "next";
-import { projects, fieldNotes } from "@/lib/portfolio";
-
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+import { projects } from "@/lib/portfolio";
 
 const origin = "https://lokeshreddy.dev";
+// bump when the wording of the pages changes
+const updated = "2026-12-26";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Keep this list aligned with every public, indexable page in app/. API
-  // routes and the XML feed are intentionally excluded from the sitemap.
-  const routes = [
-    "/",
-    "/projects",
-    "/apps",
-    "/apps/streamsetu",
-    "/apps/browsersetu",
-    "/apps/vayusetu",
-    "/experience",
-    "/architecture",
-    "/security",
-    "/security/detail",
-    "/about",
-    "/contact",
-    "/playground",
-    "/studio",
-    "/notes",
-    "/resources",
-    "/resume",
-    "/lab/rag-debugger",
-    "/lab/agent-trace",
-    "/privacy",
-    "/terms",
-    "/standards",
-    "/chats",
-  ] as const;
-  const updated = new Set(["/", "/projects", "/apps", "/apps/streamsetu", "/apps/browsersetu", "/apps/vayusetu", "/about", "/architecture"]);
-  return [
-    ...routes.map((path) => ({ url: `${origin}${path}`, ...(updated.has(path) ? { lastModified: "2026-10-19" } : {}), changeFrequency: "monthly" as const, priority: path === "/" ? 1 : 0.7 })),
-    ...projects.map((project) => ({ url: `${origin}/projects/${project.slug}`, changeFrequency: "yearly" as const, priority: 0.6 })),
-    ...fieldNotes.map((note) => ({ url: `${origin}${note.href}`, changeFrequency: "yearly" as const, priority: 0.5 })),
-  ];
+  const routes = ["/", "/projects", "/experience", "/how-i-build", "/how-i-build/reddy", "/about", "/contact", "/resume", "/privacy", "/terms"];
+  return [...routes, ...projects.map((project) => `/projects/${project.slug}`)].map((path) => ({ url: `${origin}${path}`, lastModified: updated }));
 }

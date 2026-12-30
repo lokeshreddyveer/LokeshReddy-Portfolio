@@ -5,6 +5,9 @@ import { projects } from "@/lib/portfolio";
 import { pageMetadata } from "@/lib/seo";
 import { ReddyHoverAction } from "@/components/portfolio-ask";
 
+// search results cut descriptions off near 160 characters
+const snippet = (text: string) => (text.length <= 158 ? text : `${text.slice(0, text.lastIndexOf(" ", 155))}…`);
+
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
@@ -13,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
   if (!project) return {};
-  const metadata = pageMetadata(`/projects/${slug}`, `${project.title} | Lokesh Reddy V`, project.summary);
+  const metadata = pageMetadata(`/projects/${slug}`, `${project.title} | Lokesh Reddy V`, snippet(project.summary));
   const image = `https://lokeshreddy.dev/og/projects/${slug}`;
   return {
     ...metadata,
@@ -36,7 +39,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const previous = projects[index - 1];
   const next = projects[index + 1];
-  const category = project.label.split(" · ")[0];
 
   return (
     <main className="project-detail-page">
@@ -49,33 +51,30 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         ],
       }) }} />
       <header className="shell project-detail-head">
-        <a href="/projects" className="project-back">← Projects</a>
+        <a href="/projects" className="project-back">← All projects</a>
         <div className="project-detail-title-row">
           <div>
             <p className="project-detail-label">{project.label}</p>
             <h1>{project.title}</h1>
           </div>
-          <div className="project-detail-meta" aria-label="Project metadata">
-            <span>2026</span>
-            <span>{category}</span>
-          </div>
         </div>
+        <ul className="scoreboard" aria-label="Measured outcomes">
+          {project.metrics.map(([value, label]) => <li key={label}><strong>{value}</strong><span>{label}</span></li>)}
+        </ul>
       </header>
 
       <section className="shell project-detail-layout">
-        <div className="project-detail-main">
+        <div className="project-detail-main route">
           <p className="project-detail-summary">{project.summary}</p>
 
           <section className="project-section">
-            <p className="project-detail-kicker">THE PROBLEM</p>
-            <h2>Why this system existed</h2>
+            <h2>The problem</h2>
             <p>{project.problem}</p>
             <ReddyHoverAction scope={`the problem behind ${project.title}`} question={`Explain the problem and outcome in the ${project.title} case study, including the strongest evidence and what to read next.`} />
           </section>
 
           <section className="project-section">
-            <p className="project-detail-kicker">OUTCOME</p>
-            <h2>What changed</h2>
+            <h2>The result</h2>
             <p>{project.outcome}</p>
             <ReddyHoverAction scope={`the outcome of ${project.title}`} question={`Explain the outcome and measurable evidence in the ${project.title} case study.`} />
           </section>
@@ -83,25 +82,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <section className="project-section project-architecture">
             <div className="project-section-heading">
               <div>
-                <p className="project-detail-kicker">REFERENCE ARCHITECTURE</p>
-                <h2>Controls around the model</h2>
+                <h2>How it works</h2>
               </div>
               <ReddyHoverAction scope={`the ${project.title} architecture`} />
             </div>
-            <div className="project-flow">
-              {["Classify", "Route", "Retrieve", "Rerank", "Generate", "Validate", "Observe"].map((stage, stageIndex) => (
-                <div key={stage}>
-                  <span>{String(stageIndex + 1).padStart(2, "0")}</span>
-                  <strong>{stage}</strong>
-                  {stageIndex < 6 && <ArrowRight aria-hidden="true" />}
-                </div>
-              ))}
-            </div>
+            <ol className="flow">{project.flow.map((step) => <li key={step}>{step}</li>)}</ol>
           </section>
 
           <section className="project-section project-decisions">
-            <p className="project-detail-kicker">DECISIONS</p>
-            <h2>Trade-offs considered</h2>
+            <h2>Key decisions</h2>
             {project.decisions.map((decision) => (
               <div key={decision}><Check aria-hidden="true" /><span>{decision}</span></div>
             ))}
@@ -110,25 +99,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
           <section className="project-section project-failure">
             <TriangleAlert aria-hidden="true" />
-            <p className="project-detail-kicker">FAILURE CASE</p>
-            <h2>What did not work</h2>
+            <h2>What went wrong</h2>
             <p>{project.failure}</p>
             <ReddyHoverAction scope={`failure handling in ${project.title}`} />
           </section>
         </div>
 
         <aside className="project-detail-aside">
-          <div className="project-fact"><p>MY ROLE</p><strong>{project.role}</strong></div>
-          <div className="project-fact"><p>SCOPE</p><strong>{project.scope}</strong></div>
-          <div className="project-fact"><p>EVIDENCE</p><strong>{project.evidence}</strong></div>
-          <div className="project-metrics">
-            <p>MEASURED OUTCOMES</p>
-            {project.metrics.map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}
-          </div>
+          <div className="project-fact"><p>My role</p><strong>{project.role}</strong></div>
+          <div className="project-fact"><p>Scope</p><strong>{project.scope}</strong></div>
           <div className="project-boundary">
             <ShieldCheck aria-hidden="true" />
-            <p>This case study exposes patterns, not employer architecture. It uses synthetic data, no client identifiers, no internal prompts, no proprietary datasets, and no production endpoints.</p>
-            <a href="/security" className="project-inline-link">Inspect security controls <ArrowRight aria-hidden="true" /></a>
+            <p>This describes the approach, not an employer’s system. It includes no client names, internal prompts or real data.</p>
+            <a href="/how-i-build#attack" className="project-inline-link">See how inputs are checked <ArrowRight aria-hidden="true" /></a>
           </div>
         </aside>
       </section>

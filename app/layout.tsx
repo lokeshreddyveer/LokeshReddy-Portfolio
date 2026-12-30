@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
 import { socialPreviewUrl } from "@/lib/seo";
 
-const homeDescription = "Lokesh Reddy V builds production GenAI systems and independent native apps. Explore RAG, agents, LLM security, StreamSetu, and BrowserSetu.";
-const homePreview = socialPreviewUrl("/", "Lokesh Reddy V — GenAI Engineering & Independent Apps", homeDescription);
+const homeDescription = "Generative AI Engineer in the United States working on document search, AI agents, testing and security. 11 projects with measured results.";
+const homePreview = socialPreviewUrl("/", "Lokesh Reddy V — GenAI Engineering", homeDescription);
+import { Fredoka, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteIntegrations } from "@/components/site-integrations";
 import SiteAnalytics from "@/components/site-analytics";
-import "./site-base.css";
-import "./site-frame.css";
+
+import "./notebook.css";
+import "./pages.css";
+import "./polish.css";
+import PageScene from "@/components/page-scene";
+
+const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono" });
+const round = Fredoka({ subsets: ["latin"], variable: "--font-round" });
 
 export const metadata: Metadata = {
   title: {
-    default: "Lokesh Reddy V | Generative AI Engineer — RAG, Agentic Systems & LLM Evaluation",
+    default: "Lokesh Reddy V | Generative AI Engineer",
     template: "%s | Lokesh Reddy V",
   },
   description: homeDescription,
@@ -55,7 +63,7 @@ export const metadata: Metadata = {
         url: homePreview,
         width: 1200,
         height: 630,
-        alt: "Lokesh Reddy V — GenAI Engineering & Independent Apps",
+        alt: "Lokesh Reddy V — GenAI Engineering",
       },
     ],
   },
@@ -67,8 +75,8 @@ export const metadata: Metadata = {
   },
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: [{ url: "/favicon.ico", sizes: "32x32" }, { url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
   },
 };
 
@@ -76,6 +84,7 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  colorScheme: "light dark" as const,
 };
 
 export default function RootLayout({
@@ -84,12 +93,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{__html:`document.documentElement.dataset.theme='dark'`}} /></head>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${round.variable}`}>
       <body className="antialiased"><a className="skip-link" href="#main-content">Skip to content</a><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([
-        {"@context":"https://schema.org","@type":"Person","@id":"https://lokeshreddy.dev/#person","name":"Lokesh Reddy V","jobTitle":"Generative AI Engineer","url":"https://lokeshreddy.dev","knowsAbout":["Retrieval-Augmented Generation","Agentic Systems","LLM Evaluation","LLM Security","Azure OpenAI","Python","FastAPI","LangGraph"]},
-        {"@context":"https://schema.org","@type":"WebSite","@id":"https://lokeshreddy.dev/#website","url":"https://lokeshreddy.dev","name":"Lokesh Reddy V — Generative AI Engineering","description":"Production RAG pipelines, agentic systems, evaluation infrastructure, and LLM security controls.","publisher":{"@id":"https://lokeshreddy.dev/#person"},"inLanguage":"en-US"}
-      ])}}/><SiteIntegrations/><SiteAnalytics/><SiteChrome>{children}</SiteChrome></body>
+        {"@context":"https://schema.org","@type":"Person","@id":"https://lokeshreddy.dev/#person","name":"Lokesh Reddy V","jobTitle":"Generative AI Engineer","url":"https://lokeshreddy.dev","sameAs":["https://www.linkedin.com/in/lokeshreddy-v/"],"worksFor":{"@type":"Organization","name":"Tata Consultancy Services"},"alumniOf":[{"@type":"CollegeOrUniversity","name":"Campbellsville University"},{"@type":"CollegeOrUniversity","name":"Nottingham Trent University"},{"@type":"CollegeOrUniversity","name":"KL University"}],"knowsAbout":["Retrieval-Augmented Generation","Agentic Systems","LLM Evaluation","LLM Security","Azure OpenAI","Python","FastAPI","LangGraph"]},
+        {"@context":"https://schema.org","@type":"WebSite","@id":"https://lokeshreddy.dev/#website","url":"https://lokeshreddy.dev","name":"Lokesh Reddy V — Generative AI Engineering","description":"Projects and career of Lokesh Reddy V, Generative AI Engineer.","publisher":{"@id":"https://lokeshreddy.dev/#person"},"inLanguage":"en-US"}
+      ])}}/><SiteIntegrations/><SiteAnalytics/><SiteChrome><PageScene />{children}</SiteChrome></body>
     </html>
   );
 }

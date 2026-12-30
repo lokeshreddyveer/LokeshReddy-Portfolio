@@ -1,7 +1,34 @@
 "use client";
-import { NativeAppEvidence } from "@/components/native-app-evidence";
-import { ArrowRight, CircleCheck } from "lucide-react";
-import { PageHeading } from "@/components/page-heading";
-import { certifications, fieldNotes, skillGroups } from "@/lib/portfolio";
+import { ArrowRight } from "lucide-react";
+import Robot from "@/components/journey/robot";
+import { certifications, skillGroups } from "@/lib/portfolio";
 
-export default function AboutPage(){const principles=["Accuracy before spectacle","Security as an architecture concern","Evaluation before release","Observable behavior after deployment","Deterministic controls where risk is high","Clear trade-offs over tool collecting"];return <main><PageHeading eyebrow="ABOUT / ENGINEERING PHILOSOPHY" title="I make probabilistic systems operationally accountable." intro="I’m Lokesh Reddy V, a Generative AI Engineer focused on RAG, agentic orchestration, evaluation, and security controls for production software."/><section className="shell about-grid"><article><p className="kicker">HOW I THINK</p><h2>The model is one component.</h2><p>Useful GenAI products depend on data boundaries, retrieval quality, tool permissions, evaluation discipline, predictable interfaces, failure recovery, and clear evidence. I design those pieces as a system—not as an afterthought around a prompt.</p><p>My background spans transformer-based NLP, full-stack AI applications, infrastructure knowledge systems, and agentic workflows. I now apply that progression to enterprise GenAI platforms, where workflow state, structured contracts, human review, and release evidence matter as much as model quality.</p></article><aside><p className="kicker">ENGINEERING PRINCIPLES</p>{principles.map(x=><div key={x}><CircleCheck/><span>{x}</span></div>)}</aside></section><section className="shell current-focus"><p className="kicker">CURRENT FOCUS</p><h2>Secure RAG · Controlled agent workflows · Evaluation infrastructure · LLM observability</h2><a className="button action-link" href="/projects">See the systems <ArrowRight/></a></section><section className="shell about-skills"><div className="section-heading"><div><p className="kicker">SKILLS</p><h2>The systems toolkit.</h2></div></div><div className="about-skills-grid">{skillGroups.map(([group,skills])=><article key={group}><h3>{group}</h3><p>{skills.join(" · ")}</p></article>)}</div></section><section className="shell about-certifications"><div className="section-heading"><div><p className="kicker">CERTIFICATIONS</p><h2>Credentials that support the work.</h2></div></div><div className="about-certifications-grid">{certifications.map(([name,issuer,year])=><article key={name}><h3>{name}</h3><p>{issuer} · {year}</p></article>)}</div></section><section className="shell about-notes" id="field-notes"><div className="section-heading"><div><p className="kicker">FIELD NOTES</p><h2>Short arguments from the systems layer.</h2></div><a className="text-link" href="/studio?module=readiness">Inspect the controls <ArrowRight/></a></div><div className="about-notes-grid">{fieldNotes.map(note=><a href={note.href} key={note.slug}><span>{note.type}</span><strong>{note.title}</strong><p>{note.summary}</p><small>{note.tags.join(" · ")}</small></a>)}</div></section><NativeAppEvidence /></main>}
+export default function AboutPage(){const principles=["Accuracy matters more than a good demo","Security is part of the design","Test before release","Keep watching after release","Use fixed rules where the risk is high","Choose tools for a reason"];return <main className="about-page">
+  <header className="shell hello">
+    <div>
+      <p className="kicker">About me</p>
+      <h1>Hi, I’m Lokesh.</h1>
+      <p className="hello-lede">I build the parts around a language model that make its answers safe to use.</p>
+      <p>I’m a Generative AI Engineer in the United States. My work is document search, agents, testing and security for software that people depend on in their jobs.</p>
+      <p>A model on its own is not a product. It needs the right documents, limits on what it can do, honest tests, a way to recover when something fails and a record of why it answered as it did. I design these together from the start.</p>
+      <p>I started by training text classifiers, then built assistants for network engineers and agents for audit and deal teams. Today I build a GenAI platform for a global bank.</p>
+      <a className="button" href="/projects">See my work <ArrowRight size={16} /></a>
+    </div>
+    <div className="hello-figure" aria-hidden="true"><Robot /></div>
+  </header>
+
+  <section className="shell">
+    <h2>How I work</h2>
+    <ol className="badges">{principles.map((principle) => <li key={principle}>{principle}</li>)}</ol>
+  </section>
+
+  <section className="shell">
+    <h2>Skills</h2>
+    <div className="pockets">{skillGroups.map(([group, skills]) => <article key={group}><h3>{group}</h3><ul>{skills.map((skill) => <li key={skill}>{skill}</li>)}</ul></article>)}</div>
+  </section>
+
+  <section className="shell">
+    <h2>Certifications</h2>
+    <ul className="medals">{certifications.map(([name, issuer, year]) => <li key={name}><b>{year}</b><span><strong>{name}</strong><small>{issuer}</small></span></li>)}</ul>
+  </section>
+</main>}

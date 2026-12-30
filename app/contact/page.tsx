@@ -1,65 +1,62 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, AtSign, BriefcaseBusiness, CheckCircle2, Code2, Copy, Send, Sparkles } from "lucide-react";
-import { ReddyHoverAction } from "@/components/portfolio-ask";
-import { ContactForm } from "@/components/contact-form";
+import { ArrowRight, AtSign, BriefcaseBusiness, Code2, Copy, Send, Sparkles } from "lucide-react";
+import Robot from "@/components/journey/robot";
 
 const contactAddress = () => "contact@lokeshreddy.dev";
 const profileAddress = () => "https://www.linkedin.com/in/lokeshreddy-v/";
 const intents = [
-  { code: "A", name: "Production GenAI & RAG architecture", detail: "Retrieval quality, evidence boundaries, and production design.", icon: Code2, subject: "A production GenAI system worth thinking through" },
-  { code: "B", name: "Multi-agent orchestration & reliability", detail: "Bounded agents, tool permissions, and failure recovery.", icon: BriefcaseBusiness, subject: "A reliable agent system worth reviewing" },
-  { code: "C", name: "Security gates & evaluation infrastructure", detail: "Prompt injection, auditability, release gates, and controls.", icon: Sparkles, subject: "A secure AI system worth evaluating" },
-  { code: "D", name: "Executive / full-time technical advisory", detail: "Technical direction for teams shipping high-stakes AI.", icon: AtSign, subject: "A technical advisory conversation" },
+  { code: "A", name: "A job opportunity", detail: "A role you are hiring for or want to discuss.", icon: Code2, subject: "A role to discuss" },
+  { code: "B", name: "Search over your documents", detail: "Finding answers in your own material, with sources.", icon: BriefcaseBusiness, subject: "Search over our documents" },
+  { code: "C", name: "Agents, testing or security", detail: "Making a system behave, and proving that it does.", icon: Sparkles, subject: "Agents, testing or security" },
+  { code: "D", name: "Something else", detail: "Advice, collaboration or a question.", icon: AtSign, subject: "A question for you" },
 ] as const;
 
 export default function ContactPage() {
-  const [intent, setIntent] = useState("Production GenAI & RAG architecture");
+  const [intent, setIntent] = useState<string>(intents[0].name);
   const selected = intents.find(item => item.name === intent) ?? intents[0];
   const [context, setContext] = useState("");
   const subject = encodeURIComponent(`${intent}: ${selected.subject}`);
-  const body = encodeURIComponent(context.trim() ? `Hi Lokesh,\n\nI’m reaching out about ${intent.toLowerCase()}.\n\n${context.trim()}\n\nBest,` : `Hi Lokesh,\n\nI’d like to start a conversation about ${intent.toLowerCase()}.\n\nBest,`);
+  const body = encodeURIComponent(context.trim() ? `Hi Lokesh,\n\nI’m writing about: ${intent}.\n\n${context.trim()}\n\nBest,` : `Hi Lokesh,\n\nI’d like to talk about: ${intent}.\n\nBest,`);
   const openEmail = () => { window.location.href = `mailto:${contactAddress()}?subject=${subject}&body=${body}`; };
-  const copyAddress = () => { void navigator.clipboard?.writeText(contactAddress()); };
+  const [copied, setCopied] = useState(false);
+  const copyAddress = () => { void navigator.clipboard?.writeText(contactAddress()).then(() => setCopied(true)); };
 
-  return <main className="contact-atelier-page">
-    <section className="shell atelier-hero" aria-label="Contact introduction">
-      <div className="atelier-hero-copy"><p className="atelier-label">CONTACT / PRIVATE DISPATCH</p><h1>Bring the problem.<br /><em>Leave with a next step.</em></h1><p className="atelier-hero-lede">A direct pipeline for institutional advisory, production GenAI architecture reviews, and high-stakes agentic system deployment.</p></div>
-      <aside className="atelier-hero-panel"><span className="atelier-label">DIRECT ROUTE</span><h2>See the work behind the systems.</h2><p>Explore my professional background, current work, and technical writing on LinkedIn.</p><div className="atelier-profile-cta"><div><strong>Lokesh Reddy V.</strong><span>Generative AI Engineer</span></div><a href={profileAddress()} target="_blank" rel="noreferrer noopener">View LinkedIn profile <ArrowRight size={14} /></a></div><div className="atelier-email-cta"><div><strong>DIRECT EMAIL</strong><a href={`mailto:${contactAddress()}`}>{contactAddress()}</a></div><button type="button" onClick={copyAddress}><Copy size={14} /> Copy</button></div></aside>
-    </section>
+  return <main className="contact-page shell">
+    <header className="contact-head">
+      <h1>Get in touch</h1>
+      <p>Choose a topic and add a line or two. Your email app opens with the message filled in, and nothing is sent until you send it.</p>
+    </header>
 
-    <section className="shell atelier-masthead" aria-label="Dispatch metadata">
-      <div className="atelier-badge"><i /> PRIVATE DISPATCH {"//"} DIRECT ADVISORY CHANNEL</div>
-      <div className="atelier-audit"><span>LATENCY: DETERMINISTIC</span><span>ENCRYPTION: END-TO-END</span><span>DISPATCH JURISDICTION: US-EAST</span></div>
-    </section>
+    <div className="contact-layout">
+      <form className="letter" onSubmit={event => { event.preventDefault(); openEmail(); }}>
+        <fieldset>
+          <legend><b>1</b> What is it about?</legend>
+          <div className="topics">
+            {intents.map(({ name, detail, icon: Icon }) => <label key={name} className={name === intent ? "is-picked" : ""}>
+              <input type="radio" name="topic" checked={name === intent} onChange={() => setIntent(name)} />
+              <Icon size={20} aria-hidden="true" />
+              <span><strong>{name}</strong><small>{detail}</small></span>
+            </label>)}
+          </div>
+        </fieldset>
+        <label className="letter-note" htmlFor="note"><b>2</b> A line or two <small>optional</small></label>
+        <textarea id="note" maxLength={600} value={context} onChange={event => setContext(event.target.value)} placeholder="What are you working on?" />
+        <div className="letter-send">
+          <span><b>3</b> Send it from your email</span>
+          <button className="button" type="submit"><Send size={16} aria-hidden="true" /> Open the email</button>
+        </div>
+      </form>
 
-    <section className="shell atelier-ledger" aria-label="Technical counsel intake">
-      <aside className="atelier-coordinate-rail">
-        <div className="atelier-seal" aria-label="Lokesh Reddy V monogram"><span>LRV</span><small>{"//"} 2026</small></div>
-        <p className="atelier-label">DIRECT ROUTING</p>
-        <h2>Institutional coordinates.</h2>
-        <dl className="atelier-coordinates">
-          <div><dt>PRINCIPAL</dt><dd>Lokesh Reddy V.</dd></div>
-          <div><dt>PRIVATE CHANNEL</dt><dd><a href={`mailto:${contactAddress()}`}>{contactAddress()}</a></dd></div>
-          <div><dt>PGP FINGERPRINT</dt><dd>VERIFIED KEY // AVAILABLE ON REQUEST</dd></div>
-          <div><dt>RESPONSE SLA</dt><dd>&lt; 24 HOURS</dd></div>
-        </dl>
-        <div className="atelier-rail-note"><span>ROUTING NOTE</span><p>Messages remain under your control until you choose to transmit them. Include only the context needed for a useful first response.</p></div>
+      <aside className="postcard">
+        <Robot />
+        <h2>Or write to me directly</h2>
+        <a className="postcard-mail" href={`mailto:${contactAddress()}`}>{contactAddress()}</a>
+        <button type="button" onClick={copyAddress}><Copy size={14} aria-hidden="true" /> {copied ? "Copied" : "Copy address"}</button>
+        <p>Lokesh Reddy V. · Generative AI Engineer · United States</p>
+        <a href={profileAddress()} target="_blank" rel="noreferrer noopener">LinkedIn profile <ArrowRight size={14} aria-hidden="true" /></a>
       </aside>
-
-      <div className="atelier-dossier">
-        <section className="dossier-block dossier-brief">
-          <div className="dossier-heading"><span>04 / PROJECT BRIEF &amp; PARAMETERS</span><small>OPTIONAL CONTEXT BUILDER</small></div>
-          <p>Give one or two sentences. This text stays in your browser until you choose to send it.</p>
-          <textarea value={context} onChange={event => setContext(event.target.value)} placeholder="Describe the system, decision, or technical question that needs a useful first response…" />
-          <div className="brief-footer"><span>{context.length}/600 · LOCAL DRAFT</span><button className="atelier-secondary-action" type="button" onClick={openEmail}><Send size={14} /> Open prepared email <ArrowRight size={14} /></button></div>
-        </section>
-
-        <ContactForm intent={intent} intentOptions={intents.map(item => item.name)} onIntentChange={setIntent} initialMessage={context} />
-      </div>
-    </section>
-
-    <section className="shell atelier-next"><div><p className="atelier-label">WHAT HAPPENS NEXT</p><h2>Clear context. Direct response. No form funnel.</h2><ReddyHoverAction scope="contact and collaboration" question="Explain what makes a strong first message to Lokesh and suggest what context to include." /></div><div className="atelier-next-list"><div><CheckCircle2 /><span><strong>Context first</strong><small>Your selected scope guides the opening.</small></span></div><div><CheckCircle2 /><span><strong>Private routing</strong><small>Your message is routed to Lokesh’s private inbox.</small></span></div><div><CheckCircle2 /><span><strong>Useful reply</strong><small>Technical conversations can start at the right altitude.</small></span></div></div></section>
+    </div>
   </main>;
 }

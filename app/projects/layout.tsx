@@ -1,5 +1,3 @@
 import { pageMetadata } from "@/lib/seo";
-import "../projects.css";
-import "../apps/apps.css";
-export const metadata = pageMetadata("/projects", "Projects | Lokesh Reddy V", "Engineering case studies across RAG, agents, evaluation, infrastructure, and applied NLP, alongside independent native apps StreamSetu and BrowserSetu.");
+export const metadata = pageMetadata("/projects", "Projects | Lokesh Reddy V", "11 projects in document search, AI agents, model testing, infrastructure and text classification, each with its result.");
 export default function ProjectsLayout({ children }: { children: React.ReactNode }) { return children; }
