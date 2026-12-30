@@ -1,4 +1,5 @@
-import { ArrowRight, FileText } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { NextStep } from "@/components/next-step";
 import { education, experience } from "@/lib/portfolio";
 
 export default function ExperiencePage() {
@@ -40,10 +41,7 @@ export default function ExperiencePage() {
       </li>)}</ul>
     </section>
 
-    <section className="shell one-pager">
-      <h2>Prefer a single document?</h2>
-      <a className="button" href="/resume"><FileText size={17} /> View résumé</a>
-    </section>
+    <NextStep />
   </main>;
 }
 

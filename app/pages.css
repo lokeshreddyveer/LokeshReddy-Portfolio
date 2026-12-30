@@ -59,9 +59,12 @@
 .schools li > span:last-child { font: 600 .95rem var(--round); color: var(--blue); }
 .one-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 26px; background: var(--card); border-radius: 18px; }
 .one-pager h2 { margin: 0; font-size: 1.5rem; }
+.next-step { margin-block: 40px; }
+.next-step p { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
 
 /* contact */
 .contact-head p { max-width: 58ch; color: var(--soft); }
+.contact-head p a { color: var(--blue); text-decoration: underline; overflow-wrap: anywhere; }
 .contact-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 26px; align-items: start; }
 .letter, .postcard { background: var(--card); border-radius: 20px; box-shadow: var(--lift); padding: clamp(18px, 3vw, 32px); }
 .letter fieldset { border: 0; margin: 0 0 24px; padding: 0; }
@@ -80,7 +83,6 @@
 .letter-send { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-top: 18px; }
 .letter-send span { margin: 0; }
 .postcard { display: grid; gap: 10px; justify-items: start; position: sticky; top: 92px; }
-.postcard .robot { width: 72px; justify-self: end; margin-bottom: -20px; }
 .postcard h2 { font-size: 1.3rem; }
 .postcard-mail { font: 600 1.05rem var(--round); overflow-wrap: anywhere; }
 .postcard button { display: inline-flex; gap: 6px; align-items: center; background: var(--paper-deep); border: 0; border-radius: 99px; padding: 8px 14px; cursor: pointer; }
@@ -90,7 +92,8 @@
 .hello { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 44px; }
 .hello-lede { font: 600 1.4rem/1.35 var(--round); color: var(--blue); }
 .hello-figure { display: grid; place-items: end center; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#bfe4ff 76%, #19c58b 76% 81%, #9c6241 81%); overflow: hidden; }
-.hello-figure .robot { width: 46%; margin-bottom: 22%; }
+.hello-figure .portrait { width: 38%; margin-bottom: 20%; }
+.portrait :is(.thumb, .finger, .shout) { display: none; }
 .badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; counter-reset: badge; }
 .badges li { counter-increment: badge; display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 99px; box-shadow: var(--lift); padding: 10px 22px 10px 10px; font: 600 1rem var(--round); }
 .badges li::before { content: counter(badge); flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #ffb400; color: #10183d; }

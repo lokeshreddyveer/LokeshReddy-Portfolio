@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { socialPreviewUrl } from "@/lib/seo";
 
 const homeDescription = "Generative AI Engineer in the United States working on document search, AI agents, testing and security. 11 projects with measured results.";
-const homePreview = socialPreviewUrl("/", "Lokesh Reddy V — GenAI Engineering", homeDescription);
+// a still from the story on the home page
+const homePreview = "/story-share.jpg";
 import { Fredoka, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteIntegrations } from "@/components/site-integrations";

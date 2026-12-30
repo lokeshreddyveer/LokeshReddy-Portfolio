@@ -103,6 +103,11 @@ function Facing({ outfit }: { outfit: Outfit }) {
   );
 }
 
+/** The same person on his own, for pages outside the story. */
+export function Portrait() {
+  return <svg className="portrait" viewBox="0 -8 110 198"><Facing outfit="engineer" /></svg>;
+}
+
 export function Traveller({ outfit }: { outfit: Outfit }) {
   const [top, fold] = tops[outfit];
   return (

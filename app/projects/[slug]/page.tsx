@@ -1,3 +1,4 @@
+import { NextStep } from "@/components/next-step";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, Check, ShieldCheck, TriangleAlert } from "lucide-react";
@@ -115,6 +116,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </aside>
       </section>
+
+      <NextStep />
 
       <nav className="shell project-detail-nav" aria-label="Project navigation">
         {previous ? <a href={`/projects/${previous.slug}`}>{previous.title}</a> : <span aria-hidden="true" />}

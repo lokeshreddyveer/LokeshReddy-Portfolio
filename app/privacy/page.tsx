@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         <p>The portfolio does not use advertising trackers or sell targeted audiences. If analytics is enabled, the relevant provider may set or read measurement identifiers according to its own privacy terms. Reddy’s recent conversation and your display choices may be stored locally so the interface can persist between visits. You can clear portfolio data through your browser’s site-storage controls.</p>
 
         <h2>External links and downloads</h2>
-        <p>Links to professional-profile, email, and other third-party destinations are governed by those services’ privacy practices. Resume downloads are served as a static file from this site.</p>
+        <p>Links to professional-profile, email, and other third-party destinations are governed by those services’ privacy practices. Résumé downloads are served as static files from this site. A single running total goes up when a résumé is downloaded, at most once per browser tab. Nothing about you is stored with the number.</p>
 
         <h2>Data sharing and retention</h2>
         <p>This website does not sell personal information. Server logs and provider-side analytics are governed by the hosting or analytics provider’s retention settings and terms. Email correspondence you voluntarily send may be retained as reasonably necessary to respond and maintain professional records.</p>

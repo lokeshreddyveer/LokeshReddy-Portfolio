@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, AtSign, BriefcaseBusiness, Code2, Copy, Send, Sparkles } from "lucide-react";
-import Robot from "@/components/journey/robot";
+import { ArrowRight, AtSign, BriefcaseBusiness, Code2, Copy, Download, Send, Sparkles } from "lucide-react";
 
 const contactAddress = () => "contact@lokeshreddy.dev";
 const profileAddress = () => "https://www.linkedin.com/in/lokeshreddy-v/";
@@ -26,7 +25,7 @@ export default function ContactPage() {
   return <main className="contact-page shell">
     <header className="contact-head">
       <h1>Get in touch</h1>
-      <p>Choose a topic and add a line or two. Your email app opens with the message filled in, and nothing is sent until you send it.</p>
+      <p>Choose a topic and add a line or two. Your email app opens with the message filled in, and nothing is sent until you send it. Or write straight to <a href={`mailto:${contactAddress()}`}>{contactAddress()}</a>.</p>
     </header>
 
     <div className="contact-layout">
@@ -50,11 +49,11 @@ export default function ContactPage() {
       </form>
 
       <aside className="postcard">
-        <Robot />
         <h2>Or write to me directly</h2>
         <a className="postcard-mail" href={`mailto:${contactAddress()}`}>{contactAddress()}</a>
         <button type="button" onClick={copyAddress}><Copy size={14} aria-hidden="true" /> {copied ? "Copied" : "Copy address"}</button>
-        <p>Lokesh Reddy V. · Generative AI Engineer · United States</p>
+        <p>Lokesh Reddy V. · Generative AI Engineer · United States · Open to new roles</p>
+        <a className="button outline" href="/resume/Lokesh_Reddy_V_Generative_AI_Engineer.pdf" download><Download size={16} aria-hidden="true" /> Download résumé</a>
         <a href={profileAddress()} target="_blank" rel="noreferrer noopener">LinkedIn profile <ArrowRight size={14} aria-hidden="true" /></a>
       </aside>
     </div>

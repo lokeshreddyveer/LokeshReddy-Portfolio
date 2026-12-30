@@ -1,6 +1,7 @@
 "use client";
 import { ArrowRight } from "lucide-react";
-import Robot from "@/components/journey/robot";
+import { NextStep } from "@/components/next-step";
+import { Portrait } from "@/components/story/story-person";
 import { certifications, skillGroups } from "@/lib/portfolio";
 
 export default function AboutPage(){const principles=["Accuracy matters more than a good demo","Security is part of the design","Test before release","Keep watching after release","Use fixed rules where the risk is high","Choose tools for a reason"];return <main className="about-page">
@@ -14,7 +15,7 @@ export default function AboutPage(){const principles=["Accuracy matters more tha
       <p>I started by training text classifiers, then built assistants for network engineers and agents for audit and deal teams. Today I build a GenAI platform for a global bank.</p>
       <a className="button" href="/projects">See my work <ArrowRight size={16} /></a>
     </div>
-    <div className="hello-figure" aria-hidden="true"><Robot /></div>
+    <div className="hello-figure" aria-hidden="true"><Portrait /></div>
   </header>
 
   <section className="shell">
@@ -31,4 +32,6 @@ export default function AboutPage(){const principles=["Accuracy matters more tha
     <h2>Certifications</h2>
     <ul className="medals">{certifications.map(([name, issuer, year]) => <li key={name}><b>{year}</b><span><strong>{name}</strong><small>{issuer}</small></span></li>)}</ul>
   </section>
+
+  <NextStep />
 </main>}
