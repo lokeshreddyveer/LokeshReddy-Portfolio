@@ -61,7 +61,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <a className="nav-contact" href="/contact">say hello</a>
       </nav>
       <div className="mobile-nav-actions">
-        <button className="mobile-nav-toggle" type="button" aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen(value => !value)}>{mobileMenuOpen ? <X /> : <Menu />}</button>
+        <button className="mobile-nav-toggle" type="button" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen(value => !value)}>{mobileMenuOpen ? <X /> : <Menu />}</button>
       </div>
       <AnimatePresence>{mobileMenuOpen && <motion.nav id="mobile-navigation" className="full-mobile-nav" aria-label="Mobile navigation" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
         {links.map(([label, href]) => <a key={href} className={menuForPath.startsWith(href) ? "active" : ""} href={href} aria-current={menuForPath.startsWith(href) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)}>{label}</a>)}

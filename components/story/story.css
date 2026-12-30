@@ -601,3 +601,28 @@ body:has(.story.is-riding) .reddy-premium-greeting-shell { display: none; }
   .story-offer h2, .story-offer small, .offer-results li:nth-child(n + 3), .offer-actions a:last-child { display: none; }
   .story-offer .quote { margin-top: 0; }
 }
+
+/* keyboard users can see where they are */
+.story :is(a, button):focus-visible { outline: 3px solid #2f5bff; outline-offset: 3px; }
+.story :is(.story-pack, .term) :focus-visible, .story :is(.story-play, .story-rate, .story-sound):focus-visible { outline-color: #ffd34d; }
+
+@media (max-aspect-ratio: 1/1) {
+  .story-time button { min-height: 32px; }
+  .is-riding .story-skip { top: 52px; padding: 7px 13px; }
+  /* one project and its steps; the other links would sit under his head */
+  .is-riding .detail-more { display: none; }
+  .detail-flow li { margin-top: 7px; padding-block: 3px; }
+  .detail-flow li + li::after { top: -7px; height: 7px; }
+  /* without the count beside it, the bag only looks like a lock */
+  .story-pack b { display: none; }
+}
+
+/* the plain page, without the walk: headline first, then one centred column */
+.story:not(.is-riding) .chapter { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-bottom: 32px; }
+.story:not(.is-riding) .screen { display: contents; }
+.story:not(.is-riding) .chapter > *, .story:not(.is-riding) .screen > * { width: 100%; max-width: 640px; margin: 0; }
+.story:not(.is-riding) .story-intro { order: -1; }
+.story:not(.is-riding) .detail-board { gap: 14px; }
+.story:not(.is-riding) .chapter > .weather { display: none; }
+.story:not(.is-riding) .studio-place svg { max-width: 560px; margin: 0 auto; }
+.story:not(.is-riding) .flight { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0; }

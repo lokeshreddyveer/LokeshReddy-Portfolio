@@ -26,7 +26,7 @@ export default function ReddyTestsPage() {
     <section className="shell scoreline">
       {sets.map(([name, note, rows, before]) => <div key={name}>
         <h2>{name}</h2>
-        <p><strong>{count(rows)}/{rows.length}</strong> now, {before.passed}/{before.total} before</p>
+        <p><strong>{count(rows)}/{rows.length}</strong> now. Before: {before.passed}/{before.total}{before.total === rows.length ? "" : " on the longer set used then"}.</p>
         <small>{note}</small>
       </div>)}
     </section>

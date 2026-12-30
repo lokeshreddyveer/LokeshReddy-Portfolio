@@ -464,3 +464,10 @@ figcaption { font: .72rem var(--mono); color: var(--soft); margin-top: 12px; }
 
 .reddy-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .reddy-sources a { display: block; padding: 3px 9px; border: 1px solid var(--rule); border-radius: 99px; font: .72rem var(--mono); text-decoration: none; }
+
+/* phones: links big enough for a thumb, and room beside the chat button */
+@media (max-width: 760px) {
+  .site-footer nav a { display: inline-block; padding-block: 5px; }
+  .footer-base { padding-right: 68px; }
+  .footer-base a { display: inline-block; padding-block: 6px; }
+}
